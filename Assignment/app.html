@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login & Register</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    #errorMsg {
+      color: red;
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 20px;
+    }
+    #successMsg {
+      color: green;
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ✅ Login Form (ডিফল্ট দেখাবে) -->
+    <div class="form-container" id="login-form">
+      <h2>Login</h2>
+      <form action="logincheck.php" method="post">
+        <!-- login-form অংশ থেকে -->
+<label for="email-login">Email</label>
+<input type="email" id="email-login" name="email" required />
+
+
+        <label for="password-login">Password</label>
+        <input type="password" id="password-login" name="password" required />
+
+        <button type="submit">Login</button>
+      </form>
+      <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+    </div>
+
+    <!-- 🆕 Register Form -->
+    <div class="form-container" id="register-form" style="display:none;">
+      <h2>Register</h2>
+      <form id="registerForm" action="registercheck.php" method="post" novalidate>
+        <label for="name">Name </label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="contact_no">Contact No </label>
+        <input type="text" id="contact_no" name="contact_no" required maxlength="11" />
+
+        <label for="username">Username </label>
+        <input type="text" id="username" name="username" required />
+
+        <label for="password">Password </label>
+        <input type="password" id="password" name="password" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" s />
+
+        <button type="submit">Register</button>
+      </form>
+      <div id="errorMsg"></div>
+      <div id="successMsg"></div>
+      <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+    </div>
+  </div>
+
+  <script>
+    function showLogin() {
+      document.getElementById('register-form').style.display = 'none';
+      document.getElementById('login-form').style.display = 'block';
+      document.getElementById('errorMsg').textContent = '';
+      document.getElementById('successMsg').textContent = '';
+    }
+
+    function showRegister() {
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('register-form').style.display = 'block';
+    }
+
+    const form = document.getElementById('registerForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const successMsg = document.getElementById('successMsg');
+
+    const validPrefixes = ['013', '014', '015', '016', '017', '018', '019', '011', '012'];
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      successMsg.textContent = '';
+
+      const name = form.name.value.trim();
+      const contactNo = form.contact_no.value.trim();
+      const username = form.username.value.trim();
+      const password = form.password.value;
+      const email = form.email.value.trim();
+
+      if (!/^Mr\.|Ms\./.test(name)) {
+        errorMsg.textContent = "Name must start with 'Mr.' or 'Ms.'";
+        return;
+      }
+      if (name.split(' ').length < 2) {
+        errorMsg.textContent = "Enter full name (Mr.Mehedi Hasan or Ms.Ayshu Akter)";
+        return;
+      }
+
+      if (!/^\d{11}$/.test(contactNo)) {
+        errorMsg.textContent = "Contact number must be exactly 11 digits.";
+        return;
+      }
+      if (!validPrefixes.includes(contactNo.substring(0, 3))) {
+        errorMsg.textContent = "Invalid Bangladeshi phone number prefix.";
+        return;
+      }
+
+      const nameFirstPart = name.split(' ')[0];
+      if (username !== nameFirstPart) {
+        errorMsg.textContent = `Username must match first part of name: '${nameFirstPart}'`;
+        return;
+      }
+
+      if (password.length < 6) {
+        errorMsg.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+
+      // ✅ Email must be valid format (e.g., name@gmail.com)
+const emailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+if (!emailPattern.test(email)) {
+  errorMsg.textContent = "Enter a valid Gmail address (e.g., example@gmail.com)";
+  return;
+}
+
+
+      // ✅ All validations passed → submit via AJAX
+      const formData = new FormData(form);
+
+      fetch('registercheck.php', {
+        method: 'POST',
+        body: formData
+      })
+        .then(res => res.text())
+.then(data => {
+  if (data.toLowerCase().includes('success')) {
+    successMsg.innerHTML = data; // ✅ so <script> runs and message shown
+    form.reset();
+  } else {
+    errorMsg.textContent = data;
+  }
+})
+
+
+        .catch(() => {
+          errorMsg.textContent = "Something went wrong. Try again.";
+        });
+    });
+  </script>
+</body>
+</html>
